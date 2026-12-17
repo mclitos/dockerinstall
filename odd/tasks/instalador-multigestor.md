@@ -39,7 +39,9 @@ Slices entregados (límite de ~400 líneas por slice): `a917147` (instalador bas
 - Línea anterior abandonada por disposición del operador (3 linages en `.git/gentle-ai/review-transactions/quarantine/`, `status: committed`, `reason: operator_disposition`).
 - Ruta bloqueada: `provider-unavailable`; no se completó ninguna ejecución de revisor. No hay decisión de aprobación ni de corrección.
 
-**Decisión pendiente del usuario:** aceptar la entrega tal cual y hacer push/PR de `feature/instalador-multigestor` (o cerrar sin revisión), o ajustar la configuración del proveedor de revisión y reintentar.
+**Decisión del usuario:** aceptar la entrega tal cual: push de `feature/instalador-multigestor` y PR #1 abierto (https://github.com/mclitos/dockerinstall/pull/1) sin revisión RDD completada.
+
+**Cierre de la línea colgada (2026-12-17, pedido del usuario):** la línea `review-bfa69b8928779f3f` seguía en estado `reviewing` sin resultados capturados; se abandonó con `operator_disposition` (actor `user`), quedó en cuarentena en `.git/gentle-ai/review-transactions/quarantine/review-bfa69b8928779f3f-1856788654` y `review inspect` confirma que ya no hay autoridad activa (candidato "unreviewed and ready"). No se eliminaron hallazgos (no los había) ni se aprobó nada.
 
 ## Log
 
