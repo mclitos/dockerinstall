@@ -73,4 +73,66 @@ echo "== Texto de usuario en español =="
 ! grep -nE '\b(Install|Please|Select|Continue|Exit|Warning|Cancel)\b' \
   install.sh lib/comun.sh lib/gestores.sh
 
+echo "== Timeout del daemon Docker (daemon colgado) =="
+# PATH controlado: /usr/bin:/bin tiene timeout/date/grep/sleep pero no el
+# docker-compose de /usr/local/bin, para que el fallback no lo encuentre.
+PATH_DOCKER="/usr/bin:/bin"
+
+bin_caido="$tmp/bin_caido"
+mkdir -p "$bin_caido"
+cat >"$bin_caido/docker" <<'STUB'
+#!/usr/bin/env bash
+# Simula un daemon que se cuelga: duerme 5s sin responder.
+exec sleep 5
+STUB
+chmod +x "$bin_caido/docker"
+
+# Un chequeo debe fallar (estado != 0) y hacerlo en menos de 3 segundos.
+assert_falla_rapido() {
+  local nombre=$1 inicio fin
+  shift
+  inicio=$(date +%s)
+  if "$@"; then
+    echo "Fallo: $nombre debería fallar con el daemon colgado" >&2
+    return 1
+  fi
+  fin=$(date +%s)
+  if (( fin - inicio >= 3 )); then
+    echo "Fallo: $nombre tardó $((fin - inicio))s (esperado <3s)" >&2
+    return 1
+  fi
+  echo "$nombre: falló en $((fin - inicio))s (OK)"
+}
+
+(
+  export PATH="$bin_caido:$PATH_DOCKER"
+  export DOCKER_TIMEOUT=1
+  assert_falla_rapido "docker_activo" docker_activo
+  assert_falla_rapido "cargar_compose" cargar_compose
+  assert_falla_rapido "gestor_activo" gestor_activo portainer
+)
+
+echo "== Docker que responde: sin regresión =="
+bin_resp="$tmp/bin_resp"
+mkdir -p "$bin_resp"
+cat >"$bin_resp/docker" <<'STUB'
+#!/usr/bin/env bash
+if [[ ${1:-} == ps ]]; then printf 'portainer\n'; fi
+exit 0
+STUB
+chmod +x "$bin_resp/docker"
+
+(
+  export PATH="$bin_resp:$PATH_DOCKER"
+  export DOCKER_TIMEOUT=1
+  docker_activo || { echo "Fallo: docker_activo con daemon que responde" >&2; exit 1; }
+  cargar_compose || { echo "Fallo: cargar_compose con daemon que responde" >&2; exit 1; }
+  [[ ${COMPOSE[*]} == "docker compose" ]] || {
+    echo "Fallo: COMPOSE = ${COMPOSE[*]} (esperado 'docker compose')" >&2
+    exit 1
+  }
+  gestor_activo portainer || { echo "Fallo: gestor_activo con daemon que responde" >&2; exit 1; }
+  echo "Chequeos con daemon que responde: OK"
+)
+
 echo "OK: instalador multi-gestor verificado"

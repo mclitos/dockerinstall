@@ -152,12 +152,23 @@ docker_instalado() {
   command -v docker >/dev/null 2>&1
 }
 
+# Ejecuta un comando de Docker con un límite de tiempo configurable para no
+# colgarse cuando el daemon no responde. DOCKER_TIMEOUT se ajusta en tests.
+# Si no existe `timeout` (coreutils), ejecuta el comando directamente.
+timeout_docker() {
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${DOCKER_TIMEOUT:-10}" "$@"
+  else
+    "$@"
+  fi
+}
+
 docker_activo() {
-  docker info >/dev/null 2>&1
+  timeout_docker docker info >/dev/null 2>&1
 }
 
 cargar_compose() {
-  if docker compose version >/dev/null 2>&1; then
+  if timeout_docker docker compose version >/dev/null 2>&1; then
     COMPOSE=(docker compose)
     return 0
   fi

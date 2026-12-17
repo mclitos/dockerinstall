@@ -55,7 +55,7 @@ gestor_instalado() {
 }
 
 gestor_activo() {
-  docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "${GESTOR_CONTENEDOR[$1]}"
+  timeout_docker docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "${GESTOR_CONTENEDOR[$1]}"
 }
 
 gestor_estado_texto() {
@@ -249,7 +249,7 @@ desinstalar_gestor() {
 
   if [[ -f "$dir/compose.yaml" ]]; then
     info "Deteniendo y eliminando los contenedores de ${GESTOR_NOMBRE[$g]}..."
-    (cd "$dir" && "${COMPOSE[@]}" down --remove-orphans) ||
+    (cd "$dir" && timeout_docker "${COMPOSE[@]}" down --remove-orphans) ||
       aviso "No pude bajar el stack de ${GESTOR_NOMBRE[$g]}; revisá el log."
   fi
 
