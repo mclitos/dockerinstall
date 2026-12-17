@@ -26,6 +26,8 @@ S9. Addon de consola: "podemos agregar un addons para ver por consola , agrega d
 | T6 | S1, S4 | Verificación: `bash -n` y `shellcheck` sin errores | — | — |
 | T7 | S9 | Addon de consola `dtop` en el menú principal | `install.sh` | — |
 
+Slices entregados (límite de ~400 líneas por slice): `a917147` (instalador base, 1063 líneas) y `ab7ee20` (correcciones del verificador y test, 103 líneas). La forma de entrega (push/PR) queda a decisión del usuario.
+
 ## Log
 
 L1 (pedido original, verbatim):
