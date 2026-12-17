@@ -18,15 +18,28 @@ S9. Addon de consola: "podemos agregar un addons para ver por consola , agrega d
 
 | ID | Specs | Tarea | Ruta | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1, S4, S6 | Documento de feature y espejo en Engram | `odd/tasks/instalador-multigestor.md` | — |
-| T2 | S1, S4 | `lib/comun.sh`: colores, log, trap de error, chequeo de root/distro/internet, instalación de Docker + Compose, IP del servidor, chequeo de puertos | `lib/comun.sh` | — |
-| T3 | S3, S5, S7, S8 | `lib/gestores.sh`: catálogo y despliegue compose de Portainer, Dockge, Dockme, Dockhand y Arcane; estado y desinstalación | `lib/gestores.sh` | — |
-| T4 | S1, S2, S5, S6 | `install.sh`: menú principal, checklist de gestores, usuario sudo, actualización del sistema, estado, desinstalación y salida; fallback de texto si no hay whiptail | `install.sh` | — |
-| T5 | S1 | README en español con el nuevo instalador, puertos y notas | `README.md` | — |
-| T6 | S1, S4 | Verificación: `bash -n` y `shellcheck` sin errores | — | — |
-| T7 | S9 | Addon de consola `dtop` en el menú principal | `install.sh` | — |
+| T1 | S1, S4, S6 | Documento de feature y espejo en Engram | `odd/tasks/instalador-multigestor.md` | `c7002ae` (último cambio de este doc), `a917147` |
+| T2 | S1, S4 | `lib/comun.sh`: colores, log, trap de error, chequeo de root/distro/internet, instalación de Docker + Compose, IP del servidor, chequeo de puertos | `lib/comun.sh` | `a917147`, `ab7ee20` |
+| T3 | S3, S5, S7, S8 | `lib/gestores.sh`: catálogo y despliegue compose de Portainer, Dockge, Dockme, Dockhand y Arcane; estado y desinstalación | `lib/gestores.sh` | `a917147`, `ab7ee20` |
+| T4 | S1, S2, S5, S6 | `install.sh`: menú principal, checklist de gestores, usuario sudo, actualización del sistema, estado, desinstalación y salida; fallback de texto si no hay whiptail | `install.sh` | `a917147`, `ab7ee20` |
+| T5 | S1 | README en español con el nuevo instalador, puertos y notas | `README.md` | `a917147`, `ab7ee20` |
+| T6 | S1, S4 | Verificación: `bash -n` y `shellcheck` sin errores | `tests/verificar-instalador.sh` | `ab7ee20` |
+| T7 | S9 | Addon de consola `dtop` en el menú principal | `install.sh` | `a917147`, `ab7ee20` |
 
 Slices entregados (límite de ~400 líneas por slice): `a917147` (instalador base, 1063 líneas) y `ab7ee20` (correcciones del verificador y test, 103 líneas). La forma de entrega (push/PR) queda a decisión del usuario.
+
+## Verificación y revisión RDD (2026-12-17)
+
+**T6 — verificación ejecutada y aprobada:** `tests/verificar-instalador.sh` -> `OK: instalador multi-gestor verificado` (exit 0); `bash -n` limpio en `install.sh`, `lib/comun.sh`, `lib/gestores.sh`, `tests/verificar-instalador.sh`; los 5 compose generados son YAML válido con los 5 servicios esperados (`arcane`, `dockge`, `dockhand`, `dockme`, `portainer`).
+
+**Revisión nativa RDD — bloqueada por el proveedor de revisión:**
+- Candidato: rama `feature/instalador-multigestor`, base `31019c27ab1e96b823b04e5d3b60b5db685362a8`, 6 paths, 1157 líneas, tier `high`, lentes `review-risk`, `review-resilience`, `review-readability`, `review-reliability`, presupuesto de corrección 200 líneas.
+- `review-readability`: `pi-host-relay-timeout` (120 000 ms, sin primer output).
+- `review-risk`: `pi-host-relay-transport-failure` (stream ended without finish_reason, ~300 000 ms, proveedor `bansos/hy4-flash-free`).
+- Línea anterior abandonada por disposición del operador (3 linages en `.git/gentle-ai/review-transactions/quarantine/`, `status: committed`, `reason: operator_disposition`).
+- Ruta bloqueada: `provider-unavailable`; no se completó ninguna ejecución de revisor. No hay decisión de aprobación ni de corrección.
+
+**Decisión pendiente del usuario:** aceptar la entrega tal cual y hacer push/PR de `feature/instalador-multigestor` (o cerrar sin revisión), o ajustar la configuración del proveedor de revisión y reintentar.
 
 ## Log
 
@@ -57,4 +70,8 @@ L4 (pedido del usuario, verbatim):
 L5 (corrección del usuario, verbatim):
 
 > mmm cambiemos la forma de instalar a dtop hazlo desde el sh curl --proto '=https' --tlsv1.2 -LsSf https://github.com/amir20/dtop/releases/latest/download/dtop-installer.sh | sh
+
+L6 (sesión 2026-12-17, "continua con el projecto"):
+
+> Cierre del feature: verificación T6 aprobada (exit 0, 4 scripts con `bash -n` limpio, 5 compose válidos); revisión nativa RDD bloqueada por el proveedor (`review-readability` timeout, `review-risk` stream failure, proveedor `bansos/hy4-flash-free`); cambios sin commitear son solo modo de archivo (`100644 -> 100755`) en dos scripts legacy, sin contenido. Pendiente: decisión del usuario sobre entrega (push/PR de `feature/instalador-multigestor`).
 
