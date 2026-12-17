@@ -19,11 +19,11 @@ S9. Addon de consola: "podemos agregar un addons para ver por consola , agrega d
 | ID | Specs | Tarea | Ruta | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | S1, S4, S6 | Documento de feature y espejo en Engram | `odd/tasks/instalador-multigestor.md` | `c7002ae` (último cambio de este doc), `a917147` |
-| T2 | S1, S4 | `lib/comun.sh`: colores, log, trap de error, chequeo de root/distro/internet, instalación de Docker + Compose, IP del servidor, chequeo de puertos | `lib/comun.sh` | `a917147`, `ab7ee20` |
-| T3 | S3, S5, S7, S8 | `lib/gestores.sh`: catálogo y despliegue compose de Portainer, Dockge, Dockme, Dockhand y Arcane; estado y desinstalación | `lib/gestores.sh` | `a917147`, `ab7ee20` |
+| T2 | S1, S4 | `lib/comun.sh`: colores, log, trap de error, chequeo de root/distro/internet, instalación de Docker + Compose, IP del servidor, chequeo de puertos | `lib/comun.sh` | `a917147`, `ab7ee20`, `127de5e` |
+| T3 | S3, S5, S7, S8 | `lib/gestores.sh`: catálogo y despliegue compose de Portainer, Dockge, Dockme, Dockhand y Arcane; estado y desinstalación | `lib/gestores.sh` | `a917147`, `ab7ee20`, `127de5e` |
 | T4 | S1, S2, S5, S6 | `install.sh`: menú principal, checklist de gestores, usuario sudo, actualización del sistema, estado, desinstalación y salida; fallback de texto si no hay whiptail | `install.sh` | `a917147`, `ab7ee20` |
 | T5 | S1 | README en español con el nuevo instalador, puertos y notas | `README.md` | `a917147`, `ab7ee20` |
-| T6 | S1, S4 | Verificación: `bash -n` y `shellcheck` sin errores | `tests/verificar-instalador.sh` | `ab7ee20` |
+| T6 | S1, S4 | Verificación: `bash -n` y `shellcheck` sin errores; pruebas de timeout del daemon Docker y no-regresión | `tests/verificar-instalador.sh` | `ab7ee20`, `127de5e` |
 | T7 | S9 | Addon de consola `dtop` en el menú principal | `install.sh` | `a917147`, `ab7ee20` |
 
 Slices entregados (límite de ~400 líneas por slice): `a917147` (instalador base, 1063 líneas) y `ab7ee20` (correcciones del verificador y test, 103 líneas). La forma de entrega (push/PR) queda a decisión del usuario.
@@ -76,4 +76,8 @@ L5 (corrección del usuario, verbatim):
 L6 (sesión 2026-12-17, "continua con el projecto"):
 
 > Cierre del feature: verificación T6 aprobada (exit 0, 4 scripts con `bash -n` limpio, 5 compose válidos); revisión nativa RDD bloqueada por el proveedor (`review-readability` timeout, `review-risk` stream failure, proveedor `bansos/hy4-flash-free`); cambios sin commitear son solo modo de archivo (`100644 -> 100755`) en dos scripts legacy, sin contenido. Pendiente: decisión del usuario sobre entrega (push/PR de `feature/instalador-multigestor`).
+
+L7 (sesión 2026-12-17, "el desinstalar un gestor y ver estado se quedan colgados"):
+
+> Arreglo del cuelgue al elegir «Ver estado» (opción 6) y «Desinstalar un gestor» (opción 7) cuando Docker está instalado pero el daemon no responde. Se agregó `timeout_docker()` en `lib/comun.sh` (`DOCKER_TIMEOUT`, default 10s; fallback a ejecución directa si falta `timeout`) y se aplicó a `docker_activo()` (docker info), `cargar_compose()` (docker compose version), `gestor_activo()` (docker ps) y al `compose down` de `desinstalar_gestor()`. Se agregaron pruebas de timeout (daemon colgado → falla en <3s) y de no-regresión (daemon que responde → idéntico) en `tests/verificar-instalador.sh`. Commit `127de5e`, PR #1 actualizado automáticamente.
 
