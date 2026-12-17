@@ -38,6 +38,10 @@ declare -A GESTOR_CONTENEDOR=(
   [arcane]=arcane
 )
 
+declare -A GESTOR_PUERTOS_EXTRA=(
+  [portainer]="8000"
+)
+
 gestor_url() {
   local g=$1
   case $g in
@@ -205,9 +209,17 @@ desplegar_gestor() {
     *) morir "Gestor desconocido: $g" ;;
   esac
 
-  local puerto=${GESTOR_PUERTO[$g]}
-  if puerto_en_uso "$puerto" && ! gestor_activo "$g"; then
-    if ! confirmar "El puerto $puerto ya está ocupado por otro servicio. ¿Continuar igual con ${GESTOR_NOMBRE[$g]}?"; then
+  local puerto=${GESTOR_PUERTO[$g]} extra ocupados=()
+  if puerto_en_uso "$puerto"; then
+    ocupados+=("$puerto")
+  fi
+  for extra in ${GESTOR_PUERTOS_EXTRA[$g]:-}; do
+    if puerto_en_uso "$extra"; then
+      ocupados+=("$extra")
+    fi
+  done
+  if [[ ${#ocupados[@]} -gt 0 ]] && ! gestor_activo "$g"; then
+    if ! confirmar "Los puertos ${ocupados[*]} ya están ocupados por otro servicio. ¿Continuar igual con ${GESTOR_NOMBRE[$g]}?"; then
       aviso "Instalación de ${GESTOR_NOMBRE[$g]} cancelada."
       return 1
     fi

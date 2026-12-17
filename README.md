@@ -1,4 +1,4 @@
-DB Tech's Docker and Docker Compose Install
+Instalador de Docker y Docker Compose · DB Tech
 ===
 
 Instalador interactivo para servidores Linux (VPS) sin interfaz gráfica, accesibles por SSH.

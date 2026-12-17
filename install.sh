@@ -24,6 +24,7 @@ menu_principal() {
   if hay_whiptail; then
     whiptail --title "Instalador Docker · $(hostname)" \
       --backtitle "DB Tech · Instalador para VPS" \
+      --ok-button "Aceptar" --cancel-button "Salir" \
       --menu "Elegí una opción (flechas + Enter):" \
       "$MENU_ALTO" "$MENU_ANCHO" "$MENU_LISTA" \
       1 "Instalar/actualizar Docker + Compose" \
@@ -81,6 +82,7 @@ menu_gestores() {
 
   if hay_whiptail; then
     seleccion=$(whiptail --title "Gestores de contenedores" \
+      --ok-button "Instalar" --cancel-button "Cancelar" \
       --checklist "Espacio para marcar, Enter para instalar los seleccionados:" \
       26 96 8 "${opciones[@]}" 3>&1 1>&2 2>&3) || return 0
   else
@@ -245,7 +247,8 @@ menu_desinstalar() {
   fi
 
   if hay_whiptail; then
-    opcion=$(whiptail --title "Desinstalar" --menu "¿Cuál querés desinstalar?" \
+    opcion=$(whiptail --title "Desinstalar" --ok-button "Elegir" --cancel-button "Cancelar" \
+      --menu "¿Cuál querés desinstalar?" \
       20 78 8 "${opciones[@]}" 3>&1 1>&2 2>&3) || return 0
   else
     i=1

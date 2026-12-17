@@ -60,18 +60,17 @@ hay_whiptail() {
 
 mostrar_mensaje() {
   local titulo=$1 mensaje=$2
-  if hay_whiptail; then
-    whiptail --title "$titulo" --msgbox "$mensaje" 20 78 || true
-  else
-    printf '\n== %s ==\n%s\n\n' "$titulo" "$mensaje"
-    read -r -p "Enter para continuar..." _ || true
+  if hay_whiptail && whiptail --title "$titulo" --ok-button "Aceptar" --msgbox "$mensaje" 20 78; then
+    return 0
   fi
+  printf '\n== %s ==\n%s\n\n' "$titulo" "$mensaje"
+  read -r -p "Enter para continuar..." _ || true
 }
 
 confirmar() {
   local mensaje=$1
   if hay_whiptail; then
-    whiptail --title "Confirmar" --yesno "$mensaje" 14 78
+    whiptail --title "Confirmar" --yes-button "Sí" --no-button "No" --yesno "$mensaje" 14 78
   else
     confirmar_texto "$mensaje"
   fi
@@ -86,7 +85,7 @@ confirmar_texto() {
 pedir_texto() {
   local titulo=$1 mensaje=$2 valor=''
   if hay_whiptail; then
-    valor=$(whiptail --title "$titulo" --inputbox "$mensaje" 10 70 3>&1 1>&2 2>&3) || return 0
+    valor=$(whiptail --title "$titulo" --ok-button "Aceptar" --cancel-button "Cancelar" --inputbox "$mensaje" 10 70 3>&1 1>&2 2>&3) || return 0
   else
     read -r -p "$mensaje " valor || true
   fi
@@ -96,7 +95,7 @@ pedir_texto() {
 pedir_clave() {
   local titulo=$1 mensaje=$2 valor=''
   if hay_whiptail; then
-    valor=$(whiptail --title "$titulo" --passwordbox "$mensaje" 10 70 3>&1 1>&2 2>&3) || return 0
+    valor=$(whiptail --title "$titulo" --ok-button "Aceptar" --cancel-button "Cancelar" --passwordbox "$mensaje" 10 70 3>&1 1>&2 2>&3) || return 0
   else
     read -r -s -p "$mensaje " valor || true
     echo
