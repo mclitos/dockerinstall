@@ -1,139 +1,131 @@
 DB Tech's Docker and Docker Compose Install
 ===
 
-## Instalación con root (método sin root a continuación)
+Instalador interactivo para servidores Linux (VPS) sin interfaz gráfica, accesibles por SSH.
+Instala Docker + Compose y, opcionalmente, uno o varios gestores de contenedores web, además
+de un monitor de consola.
 
-Para instalar las versiones más nuevas de sudo (opcional según el script que use), curl, Docker y docker compose, simplemente acceda por ssh a su servidor y luego clone este repositorio con:
+## Requisitos
 
-```
+- Debian, Ubuntu o derivados con `apt`.
+- Acceso a Internet.
+- Usuario con `sudo` (el instalador pide root).
+
+## Inicio rápido
+
+```bash
 git clone https://github.com/mclitos/dockerinstall.git
+cd dockerinstall
+chmod +x install.sh
+sudo ./install.sh
 ```
-Si no tiene instalado git, puede ejecutar:
-```
+
+Si no tenés git:
+
+```bash
 apt install git
 ```
 
-Cambiar al nuevo directorio:
-```
-cd dockerinstall
-```
-
-Crear el ejecutable:
-```
-chmod +x dockerinstall.sh
-```
-
-Ejecutar el Archivo:
-```
-./dockerinstall.sh
-```
-
-## Instalación sin root
-
-Si no desea usar root/sudo, puede hacer lo siguiente:
-
-Clonar el repositorio:
-```
-git clone https://github.com/mclitos/dockerinstall.git
-```
-Si no tienes git instalado, puedes ejecutar:
-```
-apt install git
-```
-Cambiar el Directorio:
-```
-cd dockerinstall
-```
-
-Crear el Ejecutable:
-```
-chmod +x dockerinstallnoroot.sh
-```
-
-Ejecutar el Archivo:
-```
-./dockerinstallnoroot.sh
-```
-
-## Instalar usando root (incluye Portainer)   (Mejor Opcion)
-
-Para instalar las versiones más nuevas de sudo (opcional según el script que uses), curl, Docker y docker compose, simplemente ingresa por ssh a tu servidor y luego clona este repositorio con: 
+## Menú del instalador
 
 ```
-git clone https://github.com/mclitos/dockerinstall.git
-```
-Si no tienes git instalado, puedes Ejecutar:
-```
-apt install git
-```
-
-Cambie al nuevo directorio:
-```
-cd dockerinstall
+1) Instalar/actualizar Docker + Compose
+2) Gestores de contenedores (web)
+3) Monitor de contenedores en consola (dtop)
+4) Crear usuario con sudo
+5) Actualizar el sistema
+6) Ver estado
+7) Desinstalar un gestor
+0) Salir
 ```
 
-Hacer el ejecutable:
-```
-chmod +x dockerportainerinstall.sh
+El menú usa `whiptail` (se instala junto con Docker). Si no está disponible, cae a un menú
+de texto simple. Todo el texto de la interfaz está en español.
+
+## Gestores de contenedores
+
+Cada gestor se despliega con su propio `compose.yaml` en `/opt/<gestor>/` y los datos quedan
+en `/opt/<gestor>/data`, así que se puede actualizar, respaldar o desinstalar sin tocar los
+demás. Los stacks de compose se guardan en `/opt/stacks`.
+
+| Gestor | Puerto | URL | Descripción |
+| --- | --- | --- | --- |
+| Portainer | 9443 (HTTPS) y 8000 | `https://IP:9443` | Panel general: contenedores, stacks, redes y volúmenes. |
+| Dockge | 5001 | `http://IP:5001` | Gestor de stacks compose, liviano y rápido. |
+| Dockme | 5041 | `http://IP:5041` | Fork de Dockge en español con homepage y multi-servidor. |
+| Dockhand | 3000 | `http://IP:3000` | Panel completo con métricas, permisos y escaneo de CVEs. |
+| Arcane | 3552 | `http://IP:3552` | Gestión Docker moderna con proyectos y agentes. |
+
+Detalles a tener en cuenta:
+
+- **Dockme** necesita la variable `HOSTNAME` (se toma del nombre del servidor) y monta
+  `/sys` en solo lectura para las métricas de red.
+- **Arcane** guarda su clave de cifrado en `/opt/arcane/.env` (permisos `600`). No la borres:
+  sin ella se pierden los datos cifrados.
+- **Dockhand** todavía no tiene la interfaz en español; el idioma se elige en su configuración.
+- Todos los gestores montan `/var/run/docker.sock`, es decir, tienen control total sobre Docker
+  del servidor. Instalá solo los que necesites y protegelos con contraseña.
+
+## Monitor de consola: dtop
+
+La opción 3 del menú instala y abre [dtop](https://github.com/amir20/dtop), un monitor de
+contenedores en la terminal, ideal para SSH. Se instala con su instalador oficial:
+
+```bash
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/amir20/dtop/releases/latest/download/dtop-installer.sh | sh
 ```
 
-ejecutar el Archivo:
-```
-./dockerportainerinstall.sh
-```
+Si el instalador lo deja en `~/.local/bin` o `~/.cargo/bin` y no está en el `PATH`, el menú
+lo busca ahí y lo ejecuta igual. Se sale con `q`.
 
-Explicación del script de Bash
-===
+## Seguridad recomendada en un VPS
 
-Este script de shell automatiza la instalación de Docker y Docker Compose en un sistema Linux. Aquí hay un desglose de lo que hace cada sección del script:
-1. Establecer opciones del script:
+- Abrí solo los puertos que uses, por ejemplo con `ufw`:
+  ```bash
+  ufw allow 22/tcp
+  ufw allow 9443/tcp   # Portainer
+  ufw enable
+  ```
+- Mejor aún: no expongas los paneles a Internet y accedé por túnel SSH o VPN:
+  ```bash
+  ssh -L 9443:localhost:9443 usuario@servidor
+  ```
+- Los paneles sin contraseña configurada quedan abiertos a quien llegue al puerto. Configurá
+  el login en el primer inicio de cada uno.
+- Para HTTPS real detrás de un dominio, usá un proxy inverso (Caddy, Nginx, Traefik).
 
-```
-set -o errexit
-set -o nounset
-IFS=$(printf '\n\t')
-```
-- ```set -o errexit```: El script saldrá si algún comando sale con un estado distinto de cero.
-- ```set -o nounset```: El script se cerrará si intenta utilizar una variable no inicializada.
-- ```IFS=$(printf '\n\t')```: Internal Field Separator is set to newline and tab.
+## Desinstalar
 
-2. Instalar Docker
-```
-apt install sudo -y && apt install curl -y
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
-printf '\nDocker installed successfully\n\n'
-```
+Desde el menú (opción 7) se pueden eliminar los contenedores de un gestor y, opcionalmente,
+sus datos. También a mano:
 
-- Instala sudo y curl usando el administrador de paquetes apt.
-- Descarga el script de instalación de Docker usando curl.
-- Ejecuta el script de instalación de Docker usando sudo sh.
-- Imprime un mensaje de éxito.
-
-3. Espera que Docker se inicie
-```
-printf 'Waiting for Docker to start...\n\n'
-sleep 5
-```
-- Imprime un mensaje que indica que el script está esperando a que Docker se inicie.
-- Se queda en reposo durante 5 segundos.
-
-4. Instalar Docker Compose:
-```
-COMPOSE_VERSION=$(curl -s https://api.github.com/repos/docker/compose/releases/latest | grep 'tag_name' | cut -d\" -f4)
-sudo curl -L https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-`uname -s`-`uname -m` > /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-sudo curl -L https://raw.githubusercontent.com/docker/compose/${COMPOSE_VERSION}/contrib/completion/bash/docker-compose > /etc/bash_completion.d/docker-compose
-printf '\nDocker Compose installed successfully\n\n'
-sudo docker-compose -v
+```bash
+cd /opt/<gestor> && docker compose down
 ```
 
-- Recupera la última versión de Docker Compose de la API de GitHub.
-- Descarga el binario de Docker Compose usando ```curl```  y lo instala en ```/usr/local/bin/```.
-- Establece permisos ejecutables para Docker Compose.
-- Descarga el script de finalización de Bash para Docker Compose.
-- Imprime un mensaje de éxito.
-- Muestra la versión instalada de Docker Compose.
+## Estructura del repositorio
 
+```
+install.sh            Instalador principal con menú
+lib/comun.sh          Funciones comunes: log, verificaciones, Docker
+lib/gestores.sh       Catálogo y despliegue de los gestores
+odd/tasks/            Documento de especificación y tareas del proyecto
+```
 
-Tenga en cuenta que este script asume una distribución de Linux basada en Debian. Si está usando una distribución diferente, es posible que se necesiten ajustes. Además, es esencial revisar y comprender los scripts antes de ejecutarlos, especialmente cuando se usan comandos sudo desde Internet.
+## Scripts anteriores
+
+Los scripts originales siguen en el repositorio como referencia: `dockerinstall.sh`,
+`dockerinstallnoroot.sh`, `dockerportainerinstall.sh`, `fullinstall.sh` y
+`fulldockgeinstall.sh`. Se recomienda usar `install.sh`: reemplaza esa lógica con
+verificaciones, un solo camino de instalación y desinstalación.
+
+> Nota: `dockerinstallnoroot.sh` no cumple lo que promete: intenta escribir en
+> `/usr/local/bin` y `/etc/bash_completion.d`, rutas que requieren root.
+
+## Notas técnicas
+
+- Docker se instala con el script oficial `https://get.docker.com`.
+- Docker Compose se usa como plugin (`docker compose`), que ya viene con Docker; no se
+  descarga el binario standalone.
+- Las imágenes de cada gestor se actualizan con `docker compose pull` al reinstalar.
+- El log de cada sesión queda en `/var/log/dockerinstall-<fecha>.log`.
